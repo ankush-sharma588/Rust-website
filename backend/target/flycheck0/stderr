@@ -1,5 +1,0 @@
-    Checking axum v0.7.9
-    Checking rust-website-backend v0.1.0 (/home/chirag/opt/Rust-website/backend)
-error: could not compile `rust-website-backend` (bin "rust-website-backend") due to 1 previous error
-warning: build failed, waiting for other jobs to finish...
-error: could not compile `rust-website-backend` (bin "rust-website-backend" test) due to 1 previous error
