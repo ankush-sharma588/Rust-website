@@ -1,0 +1,1 @@
+cargo:rustc-env=MIME_TYPES_GENERATED_PATH=/home/chirag/opt/Rust-website/backend/target/debug/build/mime_guess/6a9a8ecc476f50a8/out/mime_types_generated.rs

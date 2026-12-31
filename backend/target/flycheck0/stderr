@@ -1,9 +1,5 @@
-    Updating crates.io index
-error: failed to select a version for `tower-http`.
-    ... required by package `rust-website-backend v0.1.0 (/home/chirag/opt/Rust-website/backend)`
-versions that meet the requirements `^0.5.2` are: 0.5.2
-
-the package `rust-website-backend` depends on `tower-http`, with features: `serve-dir` but `tower-http` does not have these features.
-
-
-failed to select a version for `tower-http` which could resolve this conflict
+    Checking axum v0.7.9
+    Checking rust-website-backend v0.1.0 (/home/chirag/opt/Rust-website/backend)
+error: could not compile `rust-website-backend` (bin "rust-website-backend") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `rust-website-backend` (bin "rust-website-backend" test) due to 1 previous error
