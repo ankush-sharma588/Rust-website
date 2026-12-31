@@ -1,0 +1,14 @@
+{
+  "builds": [
+    {
+      "src": "backend/src/main.rs",
+      "use": "@vercel/rust"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/backend/src/main.rs"
+    }
+  ]
+}
