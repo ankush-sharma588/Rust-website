@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: reel-api
+    runtime: rust
+    buildCommand: cargo build --release --manifest-path backend/Cargo.toml
+    startCommand: ./backend/target/release/reel-api
+    healthCheckPath: /health
+    envVars:
+      - key: TMDB_API_KEY
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false

@@ -1,36 +1,22 @@
-# Portfolio Website for Ankush Sharma
+# Brave-Ankush
 
-This is a modern, responsive portfolio website built with Rust (Axum) and deployed on Vercel. It features:
-- Light and dark themes (auto and toggle)
-- About, Projects, and Contact sections
-- Automated dependency and security updates via Dependabot
-- CI for build and test
+A fast, dark film discovery site. The browser uses static HTML, CSS, and small vanilla JavaScript; the API is Rust/Axum. This avoids a browser framework and WebAssembly startup cost while keeping the data service in Rust.
 
-## Local Development
+## Local use
 
-1. **Update Rust toolchain:**
-   ```sh
-   rustup update stable
-   rustup component add rust-src
-   ```
-2. **Run the server:**
-   ```sh
-   cargo run --manifest-path backend/Cargo.toml
-   ```
-   Visit [http://localhost:3000](http://localhost:3000)
+Run the API:
 
-## Deployment
+```sh
+cd backend
+TMDB_API_KEY=your_key cargo run
+```
 
-Push to GitHub and connect to Vercel. Vercel will auto-build and deploy.
+Serve the static frontend from `frontend/` with any static file server. Set `window.REEL_API_BASE` in `frontend/config.js` to the API origin when it is on a different origin. The API key stays on the backend.
 
-## Automated Maintenance
-- Dependabot keeps dependencies up to date and secure.
-- GitHub Actions CI ensures builds and tests pass.
+## Deploy
 
----
+- Deploy `frontend/` to Vercel as a static site. `vercel.json` points Vercel at that directory.
+- Deploy `backend/` to Render with build command `cargo build --release --manifest-path backend/Cargo.toml` and start command `./backend/target/release/reel-api`.
+- Set `TMDB_API_KEY`, `FRONTEND_ORIGIN` (the Vercel site origin), and `PLAYBACK_PROVIDERS` on Render. The playback setting is retained for later authorized playback work; the current frontend only has home and search.
 
-**Design inspired by [natya.dev](https://natya.dev/).**
-
----
-
-Feel free to fork and customize!
+Routes: `GET /health`, `GET /api/home`, `GET /api/search?q=...`, `GET /api/movie/:id`, and `GET /api/movie/:id/providers`.
