@@ -8,6 +8,15 @@
   let movies = [];
   let active = 0;
   let frontLayer = 0;
+  let autoplayTimer = 0;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function stopAutoplay() { if (autoplayTimer) window.clearInterval(autoplayTimer); autoplayTimer = 0; }
+  function startAutoplay() {
+    stopAutoplay();
+    if (document.hidden || reducedMotion.matches || !movies.length || !$("#search-layer").hidden || !$("#index-view").hidden) return;
+    autoplayTimer = window.setInterval(() => select(active + 1), 6500);
+  }
 
   async function request(path) {
     const response = await fetch(`${api}/api${path}`, { headers: { Accept: "application/json" } });
@@ -42,6 +51,7 @@
     $("#counter").textContent = `${String(active + 1).padStart(2, "0")} / ${String(movies.length).padStart(2, "0")}`;
     drawThumbs();
     drawIndex();
+    $("#thumb-rail").querySelector(".thumb.active")?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
   }
   async function loadToday() {
     try {
@@ -50,6 +60,7 @@
       if (movies.length) {
         $("#loading-note").textContent = "";
         select(0);
+        startAutoplay();
       } else $("#loading-note").textContent = "Today’s selection is not available yet.";
     } catch {
       $("#loading-note").textContent = "Today’s selection is taking a moment. Search the index instead.";
@@ -84,6 +95,7 @@
     $("#index-button").classList.toggle("selected", !gallery);
     $("#gallery-button").setAttribute("aria-pressed", String(gallery));
     $("#index-button").setAttribute("aria-pressed", String(!gallery));
+    gallery ? startAutoplay() : stopAutoplay();
   }
   $("#gallery-button").addEventListener("click", () => setView("gallery"));
   $("#index-button").addEventListener("click", () => setView("index"));
@@ -96,8 +108,8 @@
     const queries = readRecent();
     $("#recent-list").innerHTML = queries.length ? queries.map((q) => `<button class="recent-item" type="button" data-query="${safe(q)}">${safe(q)}<span>↗</span></button>`).join("") : "<p>Your searches will gather here.</p>";
   }
-  function openSearch() { layer.hidden = false; renderRecent(); requestAnimationFrame(() => input.focus()); }
-  function closeSearch() { layer.hidden = true; $("#search-open").focus(); }
+  function openSearch() { stopAutoplay(); layer.hidden = false; renderRecent(); requestAnimationFrame(() => input.focus()); }
+  function closeSearch() { layer.hidden = true; $("#search-open").focus(); startAutoplay(); }
   async function search(query) {
     const term = query.trim();
     if (!term) return;
@@ -122,5 +134,7 @@
     if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) { event.preventDefault(); openSearch(); }
     if (event.key === "Escape" && !layer.hidden) closeSearch();
   });
+  document.addEventListener("visibilitychange", () => document.hidden ? stopAutoplay() : startAutoplay());
+  reducedMotion.addEventListener?.("change", () => reducedMotion.matches ? stopAutoplay() : startAutoplay());
   loadToday();
 })();
