@@ -9,12 +9,11 @@
   let active = 0;
   let frontLayer = 0;
   let autoplayTimer = 0;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function stopAutoplay() { if (autoplayTimer) window.clearInterval(autoplayTimer); autoplayTimer = 0; }
   function startAutoplay() {
     stopAutoplay();
-    if (document.hidden || reducedMotion.matches || !movies.length || !$("#search-layer").hidden || !$("#index-view").hidden) return;
+    if (document.hidden || !movies.length || !$("#search-layer").hidden || !$("#index-view").hidden) return;
     autoplayTimer = window.setInterval(() => select(active + 1), 6500);
   }
 
@@ -135,6 +134,5 @@
     if (event.key === "Escape" && !layer.hidden) closeSearch();
   });
   document.addEventListener("visibilitychange", () => document.hidden ? stopAutoplay() : startAutoplay());
-  reducedMotion.addEventListener?.("change", () => reducedMotion.matches ? stopAutoplay() : startAutoplay());
   loadToday();
 })();
