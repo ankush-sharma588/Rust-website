@@ -17,17 +17,14 @@
     <div class="veil" aria-hidden="true"></div>
     <header class="masthead">
       <a class="wordmark" href="/" aria-label="Brave-Ankush home">Brave-Ankush<span>.</span></a>
-      <div class="view-switch" aria-label="View mode"><button id="gallery-button" class="selected" aria-pressed="true">GALLERY</button><span>/</span><button id="index-button" aria-pressed="false">INDEX</button></div>
       <button class="search-trigger" id="search-open" aria-label="Search films"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.5 4.5"></path></svg><span>SEARCH</span></button>
     </header>
     <section class="gallery-view" id="gallery-view" aria-label="Today's top ten films">
-      <div class="thumb-rail" id="thumb-rail" aria-label="Select a film"></div>
+      <div class="thumb-rail" id="thumb-rail" aria-label="Select a film"><span class="thumb-indicator" id="thumb-indicator" aria-hidden="true"></span></div>
       <div class="feature-label"><p class="eyebrow">TODAY’S SELECTION <span id="counter">01 / 10</span></p><h1 id="feature-title">A FILM FOR TODAY</h1><p id="feature-meta" class="feature-meta"></p></div>
-      <button class="enter-browse" id="enter-browse" aria-label="Open the movie collection"><span>ENTER COLLECTION</span><span class="enter-line"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"></path></svg></button>
-      <div class="gallery-cue"><span>SELECT A FRAME</span><span class="cue-line"></span><span>OR MOVE RIGHT</span></div>
+      <button class="enter-browse" id="enter-browse" aria-label="Open the movie collection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"></path></svg></button>
       <p class="loading-note" id="loading-note" aria-live="polite">Gathering today’s ten…</p>
     </section>
-    <section class="index-view" id="index-view" hidden aria-label="Film index"><p class="eyebrow">A DAILY FILM INDEX <span>· 10 TITLES</span></p><div id="index-list" class="index-list"></div></section>
     <footer class="site-foot"><span>TMDB</span><span class="foot-mark">TODAY / 10</span></footer>
   </main>
   <div class="search-layer" id="search-layer" hidden>

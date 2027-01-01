@@ -13,7 +13,7 @@
   function stopAutoplay() { if (autoplayTimer) window.clearInterval(autoplayTimer); autoplayTimer = 0; }
   function startAutoplay() {
     stopAutoplay();
-    if (document.hidden || !movies.length || !$("#search-layer").hidden || !$("#index-view").hidden) return;
+    if (document.hidden || !movies.length || !$("#search-layer").hidden) return;
     autoplayTimer = window.setInterval(() => select(active + 1), 6500);
   }
 
@@ -26,13 +26,28 @@
   const year = (movie) => String(movie.release_date || "").slice(0, 4);
 
   function drawThumbs() {
-    $("#thumb-rail").innerHTML = movies.map((movie, i) => {
-      const poster = posterUrl(movie);
-      return `<button class="thumb${i === active ? " active" : ""}" data-index="${i}" aria-label="Show film ${i + 1}: ${safe(movie.title)}" aria-current="${i === active ? "true" : "false"}">${poster ? `<img src="${safe(poster)}" alt="" loading="${i < 3 ? "eager" : "lazy"}" decoding="async">` : ""}</button>`;
-    }).join("");
-  }
-  function drawIndex() {
-    $("#index-list").innerHTML = movies.map((movie, i) => `<button type="button" class="index-row${i === active ? " active" : ""}" data-index="${i}"><span class="number">${String(i + 1).padStart(2, "0")}</span><span class="name">${safe(movie.title)}</span><span class="score">${Number(movie.vote_average || 0).toFixed(1)}${year(movie) ? ` · ${year(movie)}` : ""}</span></button>`).join("");
+    const rail = $("#thumb-rail");
+    let buttons = [...rail.querySelectorAll(".thumb")];
+    if (buttons.length !== movies.length) {
+      buttons.forEach((button) => button.remove());
+      movies.forEach((movie, i) => {
+        const button = document.createElement("button");
+        button.className = "thumb";
+        button.dataset.index = String(i);
+        button.setAttribute("aria-label", `Show film ${i + 1}: ${movie.title || "Untitled"}`);
+        const image = posterUrl(movie);
+        if (image) button.innerHTML = `<img src="${safe(image)}" alt="" loading="${i < 3 ? "eager" : "lazy"}" decoding="async">`;
+        rail.append(button);
+      });
+      buttons = [...rail.querySelectorAll(".thumb")];
+    }
+    buttons.forEach((button, i) => {
+      const selected = i === active;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-current", String(selected));
+    });
+    const selected = buttons[active];
+    if (selected) $("#thumb-indicator").style.transform = `translate3d(${Math.max(0, selected.offsetLeft - 6)}px,0,0)`;
   }
   function select(index) {
     if (!movies.length) return;
@@ -49,7 +64,6 @@
     $("#feature-meta").textContent = `${Number(movie.vote_average || 0).toFixed(1)}  ·  ${year(movie) || "TODAY"}`;
     $("#counter").textContent = `${String(active + 1).padStart(2, "0")} / ${String(movies.length).padStart(2, "0")}`;
     drawThumbs();
-    drawIndex();
     $("#thumb-rail").querySelector(".thumb.active")?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
   }
   async function loadToday() {
@@ -67,11 +81,10 @@
   }
 
   $("#thumb-rail").addEventListener("click", (event) => { const button = event.target.closest("[data-index]"); if (button) select(Number(button.dataset.index)); });
-  $("#index-list").addEventListener("click", (event) => { const row = event.target.closest("[data-index]"); if (row) select(Number(row.dataset.index)); });
   const enterBrowse = () => { window.location.href = "/browse"; };
   $("#enter-browse").addEventListener("click", enterBrowse);
   $("#stage").addEventListener("click", (event) => {
-    if (event.clientX >= window.innerWidth / 2 && !event.target.closest("button, a, input, .view-switch")) enterBrowse();
+    if (event.clientX >= window.innerWidth / 2 && !event.target.closest("button, a, input")) enterBrowse();
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "ArrowRight" && $("#search-layer").hidden) select(active + 1);
@@ -82,22 +95,9 @@
   $("#stage").addEventListener("touchend", (event) => {
     if (touchX === null) return;
     const dx = event.changedTouches[0].clientX - touchX;
-    if (Math.abs(dx) > 48 && $("#search-layer").hidden && !$("#index-view").hidden) select(active + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 48 && $("#search-layer").hidden) select(active + (dx < 0 ? 1 : -1));
     touchX = null;
   }, { passive: true });
-
-  function setView(mode) {
-    const gallery = mode === "gallery";
-    $("#gallery-view").hidden = !gallery;
-    $("#index-view").hidden = gallery;
-    $("#gallery-button").classList.toggle("selected", gallery);
-    $("#index-button").classList.toggle("selected", !gallery);
-    $("#gallery-button").setAttribute("aria-pressed", String(gallery));
-    $("#index-button").setAttribute("aria-pressed", String(!gallery));
-    gallery ? startAutoplay() : stopAutoplay();
-  }
-  $("#gallery-button").addEventListener("click", () => setView("gallery"));
-  $("#index-button").addEventListener("click", () => setView("index"));
 
   const layer = $("#search-layer");
   const input = $("#search-input");
