@@ -3,26 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0c0d0f">
-  <meta name="description" content="Find the film that fits the mood.">
+  <meta name="theme-color" content="#0d0d0c">
+  <meta name="description" content="Ten films worth making time for today.">
   <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
   <link rel="preconnect" href="https://brave-ankush-api.onrender.com" crossorigin>
   <link rel="stylesheet" href="/style.css">
-  <title>Tonight — Film discovery</title>
+  <title>Today's ten — Film discovery</title>
 </head>
 <body>
-  <header class="bar">
+  <header class="masthead">
     <a class="wordmark" href="/" aria-label="Brave-Ankush home">Brave-Ankush<span>.</span></a>
-    <div class="bar-side"><span class="edition">A FILM INDEX</span><button class="search-open" id="search-open" aria-label="Search films"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.5 4.5"></path></svg><span>Search</span><kbd>⌘ K</kbd></button></div>
+    <span class="masthead-note">AN INDEX OF FILMS</span>
+    <button class="search-trigger" id="search-open" aria-label="Open search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.5 4.5"></path></svg>
+      <span>Search</span><kbd>⌘ K</kbd>
+    </button>
   </header>
   <main>
-    <section class="intro"><div><p class="overline">A GOOD FILM CHANGES THE EVENING</p><h1>What are we<br><i>in the mood for?</i></h1></div><p class="intro-note">A considered collection of stories<br>for whatever kind of night it is.</p></section>
-    <section id="search-results" class="search-results" hidden><div class="section-top"><div><p class="overline">THE SEARCH</p><h2 id="results-title">Results</h2></div><button class="quiet-button" id="clear-search">Clear <span>↗</span></button></div><div class="grid" id="results-grid"></div></section>
-    <section class="featured" id="featured" aria-label="Featured film"><div class="feature-image" id="feature-image"></div><div class="feature-shade"></div><div class="feature-copy"><p class="overline">THE TONIGHT PICK <span class="rule"></span></p><h2 id="feature-title">A story for<br>the quieter hours.</h2><p class="feature-overview" id="feature-overview">A considered collection for whatever kind of evening you have in mind.</p><div class="feature-meta" id="feature-meta"></div></div><span class="index-mark">01 <span>/</span> 01</span></section>
-    <section class="collection" id="collection"><div class="section-top"><div><p class="overline">A PLACE TO BEGIN</p><h2>Worth your time</h2></div><span class="collection-note">Selected from what people are watching</span></div><div class="grid" id="movie-grid"></div><p class="load-state" id="load-state" aria-live="polite"></p></section>
+    <section class="page-intro">
+      <div><p class="eyebrow">A DAILY SELECTION <span class="hairline"></span> 01—10</p><h1>Ten films.<br><i>One day at a time.</i></h1></div>
+      <p class="intro-aside">A small edit of what’s<br>moving across the screen today.</p>
+    </section>
+    <section class="today" aria-labelledby="section-title">
+      <div class="section-heading"><div><p class="eyebrow">TODAY, IN PICTURES</p><h2 id="section-title">The day’s ten</h2></div><div class="rail-actions"><span class="scroll-hint">DRAG TO DISCOVER <span>→</span></span><button class="rail-next" id="rail-next" aria-label="Show more films"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"></path></svg></button></div></div>
+      <div class="rail-frame"><div class="film-rail" id="movie-rail" tabindex="0" aria-label="Top ten films today" aria-live="polite"></div><div class="rail-fade" aria-hidden="true"></div></div>
+      <p class="page-status" id="page-status" aria-live="polite">Gathering today’s selection…</p>
+    </section>
+    <section class="search-results" id="search-results" hidden aria-labelledby="results-title"><div class="section-heading"><div><p class="eyebrow">YOUR SEARCH</p><h2 id="results-title">Results</h2></div><button class="clear-search" id="clear-search">Back to today <span>↗</span></button></div><div class="rail-frame"><div class="film-rail" id="results-rail"></div><div class="rail-fade" aria-hidden="true"></div></div><p class="page-status" id="results-status" aria-live="polite"></p></section>
   </main>
   <footer><span>TMDB</span></footer>
-  <dialog class="search-dialog" id="search-dialog" aria-label="Search films"><form id="search-form"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.5 4.5"></path></svg><input id="search-input" type="search" placeholder="A title, an actor, a feeling…" autocomplete="off"><button type="button" id="search-close" aria-label="Close search">Esc</button></form><p>SEARCH BY TITLE</p></dialog>
+  <div class="search-layer" id="search-layer" hidden>
+    <button class="drawer-scrim" id="search-scrim" aria-label="Close search"></button>
+    <aside class="search-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-top"><p class="eyebrow" id="drawer-title">FIND A FILM</p><button class="drawer-close" id="search-close" aria-label="Close search">ESC <span>×</span></button></div>
+      <form class="drawer-form" id="search-form"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.5 4.5"></path></svg><input id="search-input" type="search" placeholder="Title, actor, a feeling…" autocomplete="off"><button aria-label="Submit search">↗</button></form>
+      <div class="recent-head"><span>RECENT SEARCHES</span><button id="clear-recents" type="button">CLEAR</button></div>
+      <div class="recent-list" id="recent-list"><p>Your searches will gather here.</p></div>
+      <p class="drawer-foot">A GOOD PLACE TO BEGIN AGAIN.</p>
+    </aside>
+  </div>
   <script src="/config.js"></script><script src="/app.js" defer></script>
 </body>
 </html>

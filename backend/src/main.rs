@@ -18,9 +18,9 @@ async fn tmdb(s: &AppState, path: String) -> Result<Value, (StatusCode, String)>
 }
 async fn health() -> impl IntoResponse { (StatusCode::OK, Json(json!({"status":"ok"}))) }
 async fn home(State(s): State<AppState>) -> Result<(HeaderMap, Json<Value>), (StatusCode,String)> {
-    let trending = tmdb(&s,"/trending/movie/week".into()).await?;
+    let trending = tmdb(&s,"/trending/movie/day".into()).await?;
     let mut results = trending["results"].as_array().cloned().unwrap_or_default();
-    results.truncate(12);
+    results.truncate(10);
     let payload = json!({"trending":results});
     let mut headers = HeaderMap::new();
     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("public, max-age=300, s-maxage=600, stale-while-revalidate=3600"));
