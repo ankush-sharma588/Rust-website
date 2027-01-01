@@ -1,105 +1,116 @@
 (() => {
   "use strict";
   const api = (window.REEL_API_BASE || "").replace(/\/$/, "");
-  const imageBase = "https://image.tmdb.org/t/p/";
+  const images = "https://image.tmdb.org/t/p/";
   const recentKey = "brave-ankush.recent-searches.v1";
-  const $ = (selector) => document.querySelector(selector);
-  const safe = (value = "") => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const $ = (s) => document.querySelector(s);
+  const safe = (v = "") => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  let movies = [];
+  let active = 0;
 
   async function request(path) {
     const response = await fetch(`${api}/api${path}`, { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error(`Request failed (${response.status})`);
     return response.json();
   }
+  const posterUrl = (movie, size = "w185") => movie.poster_path ? `${images}${size}${movie.poster_path}` : "";
+  const year = (movie) => String(movie.release_date || "").slice(0, 4);
 
-  function card(movie, index) {
-    const poster = movie.poster_path ? `${imageBase}w342${movie.poster_path}` : "";
-    const year = String(movie.release_date || "").slice(0, 4);
-    return `<article class="film-card" aria-label="${index + 1}. ${safe(movie.title || "Untitled")}">
-      <span class="poster">${poster ? `<img src="${safe(poster)}" alt="${safe(movie.title)} poster" loading="lazy" decoding="async">` : '<span class="poster-empty">—</span>'}</span>
-      <h3>${safe(movie.title || "Untitled")}</h3>
-      <span class="film-meta"><b>★ ${Number(movie.vote_average || 0).toFixed(1)}</b>${year ? `<span>${safe(year)}</span>` : ""}</span>
-    </article>`;
+  function drawThumbs() {
+    $("#thumb-rail").innerHTML = movies.map((movie, i) => {
+      const poster = posterUrl(movie);
+      return `<button class="thumb${i === active ? " active" : ""}" data-index="${i}" aria-label="Show film ${i + 1}: ${safe(movie.title)}" aria-current="${i === active ? "true" : "false"}">${poster ? `<img src="${safe(poster)}" alt="" loading="${i < 3 ? "eager" : "lazy"}" decoding="async">` : ""}</button>`;
+    }).join("");
   }
-
-  function paintRail(movies, selector) {
-    $(selector).innerHTML = movies.slice(0, 10).map(card).join("");
+  function drawIndex() {
+    $("#index-list").innerHTML = movies.map((movie, i) => `<button type="button" class="index-row${i === active ? " active" : ""}" data-index="${i}"><span class="number">${String(i + 1).padStart(2, "0")}</span><span class="name">${safe(movie.title)}</span><span class="score">${Number(movie.vote_average || 0).toFixed(1)}${year(movie) ? ` · ${year(movie)}` : ""}</span></button>`).join("");
   }
-
+  function select(index) {
+    if (!movies.length) return;
+    active = (index + movies.length) % movies.length;
+    const movie = movies[active];
+    const path = movie.backdrop_path || movie.poster_path;
+    $("#backdrop").style.backgroundImage = path ? `url("${images}w1280${path}")` : "";
+    $("#feature-title").textContent = (movie.title || "Untitled").toUpperCase();
+    $("#feature-meta").textContent = `${Number(movie.vote_average || 0).toFixed(1)}  ·  ${year(movie) || "TODAY"}`;
+    $("#counter").textContent = `${String(active + 1).padStart(2, "0")} / ${String(movies.length).padStart(2, "0")}`;
+    drawThumbs();
+    drawIndex();
+  }
   async function loadToday() {
-    const status = $("#page-status");
     try {
       const data = await request("/home");
-      const movies = (data.trending || []).slice(0, 10);
-      paintRail(movies, "#movie-rail");
-      status.textContent = movies.length ? "" : "Today’s selection is not available yet.";
+      movies = (data.trending || []).slice(0, 10);
+      if (movies.length) {
+        $("#loading-note").textContent = "";
+        select(0);
+      } else $("#loading-note").textContent = "Today’s selection is not available yet.";
     } catch {
-      status.textContent = "Today’s selection is taking a moment. Try the search.";
-      status.classList.add("error");
+      $("#loading-note").textContent = "Today’s selection is taking a moment. Search the index instead.";
     }
   }
+
+  $("#thumb-rail").addEventListener("click", (event) => { const button = event.target.closest("[data-index]"); if (button) select(Number(button.dataset.index)); });
+  $("#index-list").addEventListener("click", (event) => { const row = event.target.closest("[data-index]"); if (row) select(Number(row.dataset.index)); });
+  $("#next-film").addEventListener("click", () => select(active + 1));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight" && $("#search-layer").hidden) select(active + 1);
+    if (event.key === "ArrowLeft" && $("#search-layer").hidden) select(active - 1);
+  });
+  let touchX = null;
+  $("#stage").addEventListener("touchstart", (event) => { touchX = event.changedTouches[0].clientX; }, { passive: true });
+  $("#stage").addEventListener("touchend", (event) => {
+    if (touchX === null) return;
+    const dx = event.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 48 && $("#search-layer").hidden && !$("#index-view").hidden) select(active + (dx < 0 ? 1 : -1));
+    touchX = null;
+  }, { passive: true });
+
+  function setView(mode) {
+    const gallery = mode === "gallery";
+    $("#gallery-view").hidden = !gallery;
+    $("#index-view").hidden = gallery;
+    $("#gallery-button").classList.toggle("selected", gallery);
+    $("#index-button").classList.toggle("selected", !gallery);
+    $("#gallery-button").setAttribute("aria-pressed", String(gallery));
+    $("#index-button").setAttribute("aria-pressed", String(!gallery));
+  }
+  $("#gallery-button").addEventListener("click", () => setView("gallery"));
+  $("#index-button").addEventListener("click", () => setView("index"));
 
   const layer = $("#search-layer");
   const input = $("#search-input");
-  const openSearch = () => {
-    layer.hidden = false;
-    renderRecent();
-    requestAnimationFrame(() => input.focus());
-  };
-  const closeSearch = () => { layer.hidden = true; $("#search-open").focus(); };
-
-  function getRecent() {
-    try { return JSON.parse(localStorage.getItem(recentKey) || "[]").filter((x) => typeof x === "string").slice(0, 5); }
-    catch { return []; }
-  }
-  function saveRecent(query) {
-    try { localStorage.setItem(recentKey, JSON.stringify([query, ...getRecent().filter((x) => x.toLowerCase() !== query.toLowerCase())].slice(0, 5))); }
-    catch { /* Search still works when storage is unavailable. */ }
-  }
+  function readRecent() { try { return JSON.parse(localStorage.getItem(recentKey) || "[]").filter((v) => typeof v === "string").slice(0, 5); } catch { return []; } }
+  function saveRecent(query) { try { localStorage.setItem(recentKey, JSON.stringify([query, ...readRecent().filter((x) => x.toLowerCase() !== query.toLowerCase())].slice(0, 5))); } catch { /* Storage can be disabled. */ } }
   function renderRecent() {
-    const recent = getRecent();
-    $("#recent-list").innerHTML = recent.length
-      ? recent.map((query) => `<button type="button" class="recent-item" data-query="${safe(query)}">${safe(query)}<span>↗</span></button>`).join("")
-      : "<p>Your searches will gather here.</p>";
+    const queries = readRecent();
+    $("#recent-list").innerHTML = queries.length ? queries.map((q) => `<button class="recent-item" type="button" data-query="${safe(q)}">${safe(q)}<span>↗</span></button>`).join("") : "<p>Your searches will gather here.</p>";
   }
+  function openSearch() { layer.hidden = false; renderRecent(); requestAnimationFrame(() => input.focus()); }
+  function closeSearch() { layer.hidden = true; $("#search-open").focus(); }
   async function search(query) {
     const term = query.trim();
     if (!term) return;
-    saveRecent(term);
-    renderRecent();
+    saveRecent(term); renderRecent();
+    $("#search-results").hidden = false;
+    $("#results-list").innerHTML = "";
     closeSearch();
-    const section = $("#search-results");
-    const rail = $("#results-rail");
-    const status = $("#results-status");
-    section.hidden = false;
-    $("#results-title").textContent = term;
-    rail.replaceChildren();
-    status.textContent = "Looking through the collection…";
-    section.scrollIntoView({ behavior: "smooth", block: "start" });
     try {
       const data = await request(`/search?q=${encodeURIComponent(term)}`);
-      const movies = data.results || [];
-      paintRail(movies, "#results-rail");
-      status.textContent = movies.length ? `${Math.min(movies.length, 10)} selected from your search.` : "No films found for that search.";
-    } catch {
-      status.textContent = "Search is unavailable. Please try again in a moment.";
-      status.classList.add("error");
-    }
+      const found = (data.results || []).slice(0, 10);
+      $("#results-list").innerHTML = found.map((movie, i) => `<div class="result-row"><span>${String(i + 1).padStart(2, "0")} · ${Number(movie.vote_average || 0).toFixed(1)}</span>${safe(movie.title || "Untitled")}</div>`).join("") || '<p class="result-row">No films found.</p>';
+    } catch { $("#results-list").innerHTML = '<p class="result-row">Search is unavailable at the moment.</p>'; }
   }
-
   $("#search-open").addEventListener("click", openSearch);
   $("#search-close").addEventListener("click", closeSearch);
   $("#search-scrim").addEventListener("click", closeSearch);
   $("#search-form").addEventListener("submit", (event) => { event.preventDefault(); search(input.value); });
-  $("#recent-list").addEventListener("click", (event) => { const button = event.target.closest("[data-query]"); if (button) search(button.dataset.query); });
+  $("#recent-list").addEventListener("click", (event) => { const item = event.target.closest("[data-query]"); if (item) search(item.dataset.query); });
   $("#clear-recents").addEventListener("click", () => { try { localStorage.removeItem(recentKey); } catch {} renderRecent(); });
-  $("#clear-search").addEventListener("click", () => { $("#search-results").hidden = true; $("#movie-rail").scrollTo({ left: 0, behavior: "smooth" }); });
-  $("#rail-next").addEventListener("click", () => { const rail = $("#movie-rail"); rail.scrollBy({ left: rail.clientWidth * .72, behavior: "smooth" }); });
   document.addEventListener("keydown", (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); openSearch(); }
     if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) { event.preventDefault(); openSearch(); }
     if (event.key === "Escape" && !layer.hidden) closeSearch();
   });
-
   loadToday();
 })();
