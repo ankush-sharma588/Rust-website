@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a0c"><meta name="description" content="Explore today’s films, popular releases, and top-rated movies.">
+  <link rel="preconnect" href="https://image.tmdb.org" crossorigin><link rel="preconnect" href="https://brave-ankush-api.onrender.com" crossorigin>
+  <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/browse.css"><title>Explore films</title>
+</head>
+<body class="browse-body">
+  <header class="browse-header"><a class="return-link" href="/">← <span>GALLERY</span></a><span class="browse-label">EXPLORE FILMS</span><button class="search-trigger" id="search-open" aria-label="Search films"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.5 4.5"></path></svg><span>SEARCH</span></button></header>
+  <main class="browse-main">
+    <section class="browse-hero" id="browse-hero"><div class="browse-hero-copy"><p class="eyebrow">THE COLLECTION</p><h1 id="hero-title">A little further in.</h1><p id="hero-copy">Films to find, revisit, and keep close.</p></div><span class="browse-index">A DAILY INDEX</span></section>
+    <section class="browse-row"><div class="row-heading"><div><p class="eyebrow">01 / TODAY</p><h2>Today’s ten</h2></div><button class="row-next" data-target="today-row" aria-label="Scroll today's ten">→</button></div><div class="browse-rail" id="today-row"></div></section>
+    <section class="browse-row"><div class="row-heading"><div><p class="eyebrow">02 / CURRENTLY WATCHED</p><h2>Popular now</h2></div><button class="row-next" data-target="popular-row" aria-label="Scroll popular films">→</button></div><div class="browse-rail" id="popular-row"></div></section>
+    <section class="browse-row"><div class="row-heading"><div><p class="eyebrow">03 / THE LONG VIEW</p><h2>Top rated</h2></div><button class="row-next" data-target="rated-row" aria-label="Scroll top rated films">→</button></div><div class="browse-rail" id="rated-row"></div></section>
+    <p id="browse-status" class="browse-status" aria-live="polite">Gathering the collection…</p>
+  </main>
+  <div class="search-layer" id="search-layer" hidden><button class="drawer-scrim" id="search-scrim" aria-label="Close search"></button><aside class="search-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title"><div class="drawer-top"><p class="eyebrow" id="drawer-title">SEARCH THE INDEX</p><button class="drawer-close" id="search-close" aria-label="Close search">CLOSE <span>×</span></button></div><form class="drawer-form" id="search-form"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.5 4.5"></path></svg><input id="search-input" type="search" placeholder="A title, a name…" autocomplete="off"><button aria-label="Submit search">↗</button></form><div class="recent-head"><span>RECENT SEARCHES</span><button id="clear-recents" type="button">CLEAR</button></div><div class="recent-list" id="recent-list"><p>Your searches will gather here.</p></div><div id="search-results" class="drawer-results" hidden><p class="eyebrow">RESULTS</p><div id="results-list"></div></div><p class="drawer-foot">EXPLORE AT YOUR OWN PACE.</p></aside></div>
+  <script src="/config.js"></script><script src="/browse.js" defer></script>
+</body>
+</html>

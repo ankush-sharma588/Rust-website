@@ -7,6 +7,7 @@
   const safe = (v = "") => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   let movies = [];
   let active = 0;
+  let frontLayer = 0;
 
   async function request(path) {
     const response = await fetch(`${api}/api${path}`, { headers: { Accept: "application/json" } });
@@ -30,7 +31,12 @@
     active = (index + movies.length) % movies.length;
     const movie = movies[active];
     const path = movie.backdrop_path || movie.poster_path;
-    $("#backdrop").style.backgroundImage = path ? `url("${images}w1280${path}")` : "";
+    const nextLayer = frontLayer === 0 ? $("#backdrop-b") : $("#backdrop-a");
+    const oldLayer = frontLayer === 0 ? $("#backdrop-a") : $("#backdrop-b");
+    nextLayer.style.backgroundImage = path ? `url("${images}w1280${path}")` : "";
+    nextLayer.classList.add("visible");
+    oldLayer.classList.remove("visible");
+    frontLayer = 1 - frontLayer;
     $("#feature-title").textContent = (movie.title || "Untitled").toUpperCase();
     $("#feature-meta").textContent = `${Number(movie.vote_average || 0).toFixed(1)}  ·  ${year(movie) || "TODAY"}`;
     $("#counter").textContent = `${String(active + 1).padStart(2, "0")} / ${String(movies.length).padStart(2, "0")}`;
@@ -52,7 +58,11 @@
 
   $("#thumb-rail").addEventListener("click", (event) => { const button = event.target.closest("[data-index]"); if (button) select(Number(button.dataset.index)); });
   $("#index-list").addEventListener("click", (event) => { const row = event.target.closest("[data-index]"); if (row) select(Number(row.dataset.index)); });
-  $("#next-film").addEventListener("click", () => select(active + 1));
+  const enterBrowse = () => { window.location.href = "/browse"; };
+  $("#enter-browse").addEventListener("click", enterBrowse);
+  $("#stage").addEventListener("click", (event) => {
+    if (event.clientX >= window.innerWidth / 2 && !event.target.closest("button, a, input, .view-switch")) enterBrowse();
+  });
   document.addEventListener("keydown", (event) => {
     if (event.key === "ArrowRight" && $("#search-layer").hidden) select(active + 1);
     if (event.key === "ArrowLeft" && $("#search-layer").hidden) select(active - 1);

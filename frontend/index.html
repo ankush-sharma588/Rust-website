@@ -12,7 +12,8 @@
 </head>
 <body>
   <main class="stage" id="stage">
-    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+    <div class="backdrop visible" id="backdrop-a" aria-hidden="true"></div>
+    <div class="backdrop" id="backdrop-b" aria-hidden="true"></div>
     <div class="veil" aria-hidden="true"></div>
     <header class="masthead">
       <a class="wordmark" href="/" aria-label="Brave-Ankush home">Brave-Ankush<span>.</span></a>
@@ -22,8 +23,8 @@
     <section class="gallery-view" id="gallery-view" aria-label="Today's top ten films">
       <div class="thumb-rail" id="thumb-rail" aria-label="Select a film"></div>
       <div class="feature-label"><p class="eyebrow">TODAY’S SELECTION <span id="counter">01 / 10</span></p><h1 id="feature-title">A FILM FOR TODAY</h1><p id="feature-meta" class="feature-meta"></p></div>
-      <div class="gallery-cue"><span>SCROLL / SWIPE</span><span class="cue-line"></span><span>TO DISCOVER</span></div>
-      <button class="next-film" id="next-film" aria-label="Next film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"></path></svg></button>
+      <button class="enter-browse" id="enter-browse" aria-label="Open the movie collection"><span>ENTER COLLECTION</span><span class="enter-line"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"></path></svg></button>
+      <div class="gallery-cue"><span>SELECT A FRAME</span><span class="cue-line"></span><span>OR MOVE RIGHT</span></div>
       <p class="loading-note" id="loading-note" aria-live="polite">Gathering today’s ten…</p>
     </section>
     <section class="index-view" id="index-view" hidden aria-label="Film index"><p class="eyebrow">A DAILY FILM INDEX <span>· 10 TITLES</span></p><div id="index-list" class="index-list"></div></section>

@@ -26,6 +26,19 @@ async fn home(State(s): State<AppState>) -> Result<(HeaderMap, Json<Value>), (St
     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("public, max-age=300, s-maxage=600, stale-while-revalidate=3600"));
     Ok((headers, Json(payload)))
 }
+async fn catalog(State(s): State<AppState>) -> Result<Json<Value>, (StatusCode,String)> {
+    let (today, popular, top) = tokio::try_join!(
+        tmdb(&s,"/trending/movie/day".into()),
+        tmdb(&s,"/movie/popular".into()),
+        tmdb(&s,"/movie/top_rated".into())
+    )?;
+    let trim = |value: &Value| {
+        let mut items = value["results"].as_array().cloned().unwrap_or_default();
+        items.truncate(16);
+        items
+    };
+    Ok(Json(json!({"today":trim(&today),"popular":trim(&popular),"top_rated":trim(&top)})))
+}
 async fn search(State(s): State<AppState>, Query(q): Query<Search>) -> Result<Json<Value>, (StatusCode,String)> {
     let q = q.q.trim(); if q.is_empty() || q.len() > 120 { return Err((StatusCode::BAD_REQUEST,"Provide a search query under 120 characters".into())); }
     Ok(Json(tmdb(&s,format!("/search/movie?query={}",urlencoding(q))).await?))
@@ -41,7 +54,7 @@ async fn providers(Path(_id): Path<u64>) -> Json<Vec<Provider>> {
     let key = env::var("TMDB_API_KEY").expect("TMDB_API_KEY must be set");
     let s = AppState { client:reqwest::Client::builder().timeout(Duration::from_secs(8)).build().unwrap(), key, cache:Arc::new(Mutex::new(HashMap::new())) };
     let cors = CorsLayer::new().allow_origin(env::var("FRONTEND_ORIGIN").ok().and_then(|v|HeaderValue::from_str(&v).ok()).unwrap_or_else(||HeaderValue::from_static("*"))).allow_methods([Method::GET]).allow_headers([header::CONTENT_TYPE]);
-    let app = Router::new().route("/health",get(health)).route("/api/home",get(home)).route("/api/search",get(search)).route("/api/movie/:id",get(movie)).route("/api/movie/:id/providers",get(providers)).layer(cors).layer(TraceLayer::new_for_http()).with_state(s);
+    let app = Router::new().route("/health",get(health)).route("/api/home",get(home)).route("/api/catalog",get(catalog)).route("/api/search",get(search)).route("/api/movie/:id",get(movie)).route("/api/movie/:id/providers",get(providers)).layer(cors).layer(TraceLayer::new_for_http()).with_state(s);
     let addr:SocketAddr = format!("0.0.0.0:{}",env::var("PORT").unwrap_or_else(|_|"3000".into())).parse().unwrap();
     let listener=tokio::net::TcpListener::bind(addr).await.unwrap(); axum::serve(listener,app).await.unwrap();
 }
