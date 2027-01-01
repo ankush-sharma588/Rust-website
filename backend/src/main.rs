@@ -1,4 +1,4 @@
-use axum::{extract::{Path, Query, State}, http::{header, HeaderValue, Method, StatusCode}, response::IntoResponse, routing::get, Json, Router};
+use axum::{extract::{Path, Query, State}, http::{header, HeaderMap, HeaderValue, Method, StatusCode}, response::IntoResponse, routing::get, Json, Router};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{collections::HashMap, env, net::SocketAddr, sync::{Arc, Mutex}, time::{Duration, Instant}};
@@ -8,7 +8,7 @@ use tower_http::{cors::CorsLayer, trace::TraceLayer};
 #[derive(Deserialize)] struct Search { q: String }
 #[derive(Clone, Deserialize, Serialize)] struct Provider { name: String, url: String }
 async fn tmdb(s: &AppState, path: String) -> Result<Value, (StatusCode, String)> {
-    if let Some((at, value)) = s.cache.lock().unwrap().get(&path) { if at.elapsed() < Duration::from_secs(90) { return Ok(value.clone()); } }
+    if let Some((at, value)) = s.cache.lock().unwrap().get(&path) { if at.elapsed() < Duration::from_secs(300) { return Ok(value.clone()); } }
     let url = format!("https://api.themoviedb.org/3{path}");
     let value = s.client.get(url).bearer_auth(&s.key).send().await.map_err(|_| (StatusCode::BAD_GATEWAY, "TMDB unavailable".into()))?.error_for_status().map_err(|_| (StatusCode::BAD_GATEWAY, "TMDB request failed".into()))?.json::<Value>().await.map_err(|_| (StatusCode::BAD_GATEWAY, "Invalid TMDB response".into()))?;
     let mut cache = s.cache.lock().unwrap();
@@ -17,9 +17,14 @@ async fn tmdb(s: &AppState, path: String) -> Result<Value, (StatusCode, String)>
     Ok(value)
 }
 async fn health() -> impl IntoResponse { (StatusCode::OK, Json(json!({"status":"ok"}))) }
-async fn home(State(s): State<AppState>) -> Result<Json<Value>, (StatusCode,String)> {
-    let (trending, popular, top) = tokio::try_join!(tmdb(&s,"/trending/movie/week".into()),tmdb(&s,"/movie/popular".into()),tmdb(&s,"/movie/top_rated".into()))?;
-    Ok(Json(json!({"trending":trending["results"],"popular":popular["results"],"top_rated":top["results"]})))
+async fn home(State(s): State<AppState>) -> Result<(HeaderMap, Json<Value>), (StatusCode,String)> {
+    let trending = tmdb(&s,"/trending/movie/week".into()).await?;
+    let mut results = trending["results"].as_array().cloned().unwrap_or_default();
+    results.truncate(12);
+    let payload = json!({"trending":results});
+    let mut headers = HeaderMap::new();
+    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("public, max-age=300, s-maxage=600, stale-while-revalidate=3600"));
+    Ok((headers, Json(payload)))
 }
 async fn search(State(s): State<AppState>, Query(q): Query<Search>) -> Result<Json<Value>, (StatusCode,String)> {
     let q = q.q.trim(); if q.is_empty() || q.len() > 120 { return Err((StatusCode::BAD_REQUEST,"Provide a search query under 120 characters".into())); }

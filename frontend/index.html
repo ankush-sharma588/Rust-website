@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0c0d0f">
   <meta name="description" content="Find the film that fits the mood.">
   <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
+  <link rel="preconnect" href="https://brave-ankush-api.onrender.com" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <title>Tonight — Film discovery</title>
 </head>
@@ -17,7 +18,7 @@
   <main>
     <section class="intro"><div><p class="overline">A GOOD FILM CHANGES THE EVENING</p><h1>What are we<br><i>in the mood for?</i></h1></div><p class="intro-note">A considered collection of stories<br>for whatever kind of night it is.</p></section>
     <section id="search-results" class="search-results" hidden><div class="section-top"><div><p class="overline">THE SEARCH</p><h2 id="results-title">Results</h2></div><button class="quiet-button" id="clear-search">Clear <span>↗</span></button></div><div class="grid" id="results-grid"></div></section>
-    <section class="featured" id="featured" aria-label="Featured film"><div class="feature-image" id="feature-image"></div><div class="feature-shade"></div><div class="feature-copy"><p class="overline">THE TONIGHT PICK <span class="rule"></span></p><h2 id="feature-title">Finding a film for you</h2><p class="feature-overview" id="feature-overview"></p><div class="feature-meta" id="feature-meta"></div></div><span class="index-mark">01 <span>/</span> 01</span></section>
+    <section class="featured" id="featured" aria-label="Featured film"><div class="feature-image" id="feature-image"></div><div class="feature-shade"></div><div class="feature-copy"><p class="overline">THE TONIGHT PICK <span class="rule"></span></p><h2 id="feature-title">A story for<br>the quieter hours.</h2><p class="feature-overview" id="feature-overview">A considered collection for whatever kind of evening you have in mind.</p><div class="feature-meta" id="feature-meta"></div></div><span class="index-mark">01 <span>/</span> 01</span></section>
     <section class="collection" id="collection"><div class="section-top"><div><p class="overline">A PLACE TO BEGIN</p><h2>Worth your time</h2></div><span class="collection-note">Selected from what people are watching</span></div><div class="grid" id="movie-grid"></div><p class="load-state" id="load-state" aria-live="polite"></p></section>
   </main>
   <footer><span>TMDB</span></footer>
